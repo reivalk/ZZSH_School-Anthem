@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>中正高中校歌第一句 - 程式碼填空挑戰</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Tone.js Web Audio API 套件 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+  <!-- Google Fonts & Font Awesome Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background: linear-gradient(135deg, #0b132b 0%, #1c2541 50%, #3a506b 100%);
+      min-height: 100vh;
+    }
+
+    .code-font {
+      font-family: 'Fira Code', monospace;
+    }
+
+    /* VS Code 暗色風格 */
+    .vscode-editor {
+      background-color: #1e1e1e;
+      border: 1px solid #333333;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.6);
+    }
+
+    /* 程式碼輸入框 */
+    .code-input {
+      background-color: #2d2d2d;
+      border: 1px solid #454545;
+      color: #ce9178;
+      font-family: 'Fira Code', monospace;
+      transition: all 0.2s ease;
+    }
+
+    .code-input:focus {
+      outline: none;
+      border-color: #007acc;
+      background-color: #383838;
+      box-shadow: 0 0 0 2px rgba(0, 122, 204, 0.4);
+    }
+
+    .code-input.correct {
+      border-color: #22c55e !important;
+      background-color: #14532d/30 !important;
+      color: #4ade80 !important;
+    }
+
+    .code-input.incorrect {
+      border-color: #ef4444 !important;
+      background-color: #7f1d1d/30 !important;
+      color: #fca5a5 !important;
+    }
+
+    /* 統一填空密技參考與音高/拍子代碼提示字型 */
+    .hint-panel,
+    .hint-panel code {
+      font-family: 'Fira Code', 'Noto Sans TC', monospace;
+      font-size: 12px;
+      line-height: 1.6;
+      letter-spacing: 0.01em;
+    }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-center p-3 sm:p-6 text-slate-100 min-h-screen">
+
+  <div class="w-full max-w-4xl space-y-6">
+
+    <!-- 頂部標題區塊 -->
+    <div class="text-center space-y-2">
+      <div class="inline-flex items-center space-x-2 bg-cyan-500/10 border border-cyan-400/30 text-cyan-300 text-xs sm:text-sm px-4 py-1.5 rounded-full font-medium">
+        <i class="fa-solid fa-graduation-cap"></i>
+        <span>不用會五線譜!程式語言也可以寫旋律</span>
+      </div>
+      <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-sky-200 to-blue-400">
+        中正校歌程式挑戰：音高、節奏
+      </h1>
+      <p class="text-slate-300 text-sm sm:text-base max-w-2xl mx-auto">
+        請將每個字對應的<strong class="text-yellow-300">音高 (Note)</strong>與<strong class="text-orange-300">節奏 (Duration)</strong>補齊！初始 100 分，錯一個欄位扣 5 分！
+      </p>
+    </div>
+
+    <!-- 主卡片：VS Code 風格編輯器 -->
+    <div class="vscode-editor rounded-2xl overflow-hidden">
+      
+      <!-- 編輯器頂部 ToolBar -->
+      <div class="bg-[#252526] px-4 py-3 flex items-center justify-between border-b border-[#333333]">
+        <div class="flex items-center space-x-2">
+          <div class="w-3 h-3 rounded-full bg-red-500"></div>
+          <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+          <div class="w-3 h-3 rounded-full bg-green-500"></div>
+          <span class="ml-2 text-xs text-slate-400 font-mono flex items-center">
+            <i class="fa-brands fa-js text-yellow-400 mr-1.5"></i> zhongzheng_anthem_quiz.js
+          </span>
+        </div>
+        <div class="text-xs text-slate-400 flex items-center space-x-2">
+          <span class="bg-cyan-950 text-cyan-300 px-2 py-0.5 rounded border border-cyan-800/50">滿分 100 / 錯一處 -5 分</span>
+        </div>
+      </div>
+
+      <!-- 編輯器內容 -->
+      <div class="p-4 sm:p-6 code-font text-xs sm:text-sm leading-relaxed overflow-x-auto text-slate-300 space-y-5">
+        
+        <!-- 任務一：樂器選擇 -->
+        <div class="bg-[#2d2d2d]/40 p-4 rounded-xl border border-slate-700/50 space-y-3">
+          <div class="text-emerald-400 font-sans text-xs sm:text-sm font-semibold flex items-center space-x-1.5">
+            <i class="fa-solid fa-guitar text-cyan-400"></i>
+            <span>// 任務一：選擇演奏樂器音色</span>
+          </div>
+
+          <div class="pt-1 font-mono">
+            <!-- 擴充樂器選單 -->
+            <div class="flex flex-wrap items-center space-x-2 bg-[#1e1e1e] p-2.5 rounded-lg border border-slate-700">
+              <span class="text-purple-400">const</span> 
+              <span class="text-blue-400">synth</span> = 
+              <span class="text-yellow-300">new</span> 
+              <select id="synthChoice" class="code-input text-xs sm:text-sm px-2.5 py-1.5 rounded bg-[#2d2d2d] text-cyan-300 focus:ring-1 focus:ring-cyan-400 font-sans font-medium">
+                <option value="AMSynth">🎤 Tone.AMSynth() [模擬女聲哼唱]</option>
+                <option value="Violin">🎻 Tone.MonoSynth() [小提琴 (Violin)]</option>
+                <option value="Whistle">😙 Tone.Synth() [清亮口哨 (Whistle)]</option>
+                <option value="Marimba">🪵 Tone.FMSynth() [馬林巴木琴 (Marimba)]</option>
+                <option value="Cello">🎻 Tone.MonoSynth() [低沉大提琴 (Cello)]</option>
+                <option value="SpaceSynth">🚀 Tone.DuoSynth() [外太空合成器 (Space Synth)]</option>
+                <option value="FMSynth">🎹 Tone.FMSynth() [復古電音琴]</option>
+                <option value="MembraneSynth">🥁 Tone.MembraneSynth() [節奏重低音鼓]</option>
+              </select>;
+            </div>
+          </div>
+        </div>
+
+        <!-- 任務二：速度設定、旋律與節奏填寫 -->
+        <div class="bg-[#2d2d2d]/40 p-4 rounded-xl border border-slate-700/50 space-y-3">
+          <div class="text-emerald-400 font-sans text-xs sm:text-sm font-semibold flex items-center space-x-1.5">
+            <i class="fa-solid fa-music text-yellow-400"></i>
+            <span>// 任務二：設定演奏速度 BPM，並填入 9 個字對應的音高 (Note) 與節奏長度 (Duration)</span>
+          </div>
+
+          <!-- BPM 速度標註 -->
+          <div class="bg-[#1e1e1e] p-2.5 rounded-lg border border-slate-700 flex flex-wrap items-center space-x-2 mb-3">
+            <span class="text-blue-400">Tone</span>.<span class="text-blue-300">Transport</span>.<span class="text-green-300">bpm</span>.<span class="text-blue-400">value</span> = 
+            <input 
+              type="number" 
+              id="bpmInput" 
+              value="120" 
+              placeholder="120"
+              class="code-input text-center w-20 px-2 py-1 rounded text-emerald-400 font-bold focus:ring-1 focus:ring-emerald-400"
+            />;
+            <span class="text-slate-500 text-xs font-sans">// 建議: 120 (中等速度)</span>
+          </div>
+
+          <div class="space-y-2 pl-2 border-l-2 border-cyan-500/40 font-mono">
+            <div><span class="text-purple-400">const</span> <span class="text-blue-400">melody</span> = [</div>
+            
+            <!-- ====== 第一小節 ====== -->
+            <div class="pl-4 text-cyan-300 font-sans text-xs font-bold pt-1">// === 第一小節 歌詞：「陽 明 山 麓」 ===</div>
+            
+            <!-- 1. 【陽】 -->
+            <div class="pl-4 flex flex-wrap items-center gap-1.5 py-1 bg-[#1e1e1e]/40 p-1.5 rounded">
+              <span class="text-slate-400">{</span>
+              <span class="text-yellow-400 font-sans font-bold">// [陽]</span>
+              <span>note:</span>
+              <input type="text" id="n1" placeholder="C4" class="code-input w-20 text-center px-2 py-0.5 rounded text-yellow-300" />
+              <span>, duration:</span>
+              <input type="text" id="d1" placeholder="4n + 8n" class="code-input w-28 text-center px-2 py-0.5 rounded text-orange-300" />
+              <span class="text-slate-400">},</span>
+            </div>
+
+            <!-- 2. 【明】 -->
+            <div class="pl-4 flex flex-wrap items-center gap-1.5 py-1 bg-[#1e1e1e]/40 p-1.5 rounded">
+              <span class="text-slate-400">{</span>
+              <span class="text-yellow-400 font-sans font-bold">// [明]</span>
+              <span>note:</span>
+              <input type="text" id="n2" placeholder="音高" class="code-input w-20 text-center px-2 py-0.5 rounded text-yellow-300" />
+              <span>, duration:</span>
+              <input type="text" id="d2" placeholder="長度" class="code-input w-24 text-center px-2 py-0.5 rounded text-orange-300" />
+              <span class="text-slate-400">},</span>
+            </div>
+
+            <!-- 3. 【山】 -->
+            <div class="pl-4 flex flex-wrap items-center gap-1.5 py-1 bg-[#1e1e1e]/40 p-1.5 rounded">
+              <span class="text-slate-400">{</span>
+              <span class="text-yellow-400 font-sans font-bold">// [山]</span>
+              <span>note:</span>
+              <input type="text" id="n3" placeholder="音高" class="code-input w-20 text-center px-2 py-0.5 rounded text-yellow-300" />
+              <span>, duration:</span>
+              <input type="text" id="d3" placeholder="長度" class="code-input w-24 text-center px-2 py-0.5 rounded text-orange-300" />
+              <span class="text-slate-400">},</span>
+            </div>
+
+            <!-- 4. 【麓】 -->
+            <div class="pl-4 flex flex-wrap items-center gap-1.5 py-1 bg-[#1e1e1e]/40 p-1.5 rounded">
+              <span class="text-slate-400">{</span>
+              <span class="text-yellow-400 font-sans font-bold">// [麓]</span>
+              <span>note:</span>
+              <input type="text" id="n4" placeholder="音高" class="code-input w-20 text-center px-2 py-0.5 rounded text-yellow-300" />
+              <span>, duration:</span>
+              <input type="text" id="d4" placeholder="長度" class="code-input w-24 text-center px-2 py-0.5 rounded text-orange-300" />
+              <span class="text-slate-400">},</span>
+            </div>
+
+            <!-- ====== 第二小節 ====== -->
+            <div class="pl-4 text-cyan-300 font-sans text-xs font-bold pt-3">// === 第二小節 歌詞：「庠 序 巍 巍」 ===</div>
+
+            <!-- 5. 【庠】 -->
+            <div class="pl-4 flex flex-wrap items-center gap-1.5 py-1 bg-[#1e1e1e]/40 p-1.5 rounded">
+              <span class="text-slate-400">{</span>
+              <span class="text-yellow-400 font-sans font-bold">// [庠]</span>
+              <span>note:</span>
+              <input type="text" id="n5" placeholder="音高" class="code-input w-20 text-center px-2 py-0.5 rounded text-yellow-300" />
+              <span>, duration:</span>
+              <input type="text" id="d5" placeholder="長度" class="code-input w-24 text-center px-2 py-0.5 rounded text-orange-300" />
+              <span class="text-slate-400">},</span>
+            </div>
+
+            <!-- 6. 【序】 -->
+            <div class="pl-4 flex flex-wrap items-center gap-1.5 py-1 bg-[#1e1e1e]/40 p-1.5 rounded">
+              <span class="text-slate-400">{</span>
+              <span class="text-yellow-400 font-sans font-bold">// [序]</span>
+              <span>note:</span>
+              <input type="text" id="n6" placeholder="音高" class="code-input w-20 text-center px-2 py-0.5 rounded text-yellow-300" />
+              <span>, duration:</span>
+              <input type="text" id="d6" placeholder="長度" class="code-input w-24 text-center px-2 py-0.5 rounded text-orange-300" />
+              <span class="text-slate-400">},</span>
+            </div>
+
+            <!-- 7. 【巍 1】 -->
+            <div class="pl-4 flex flex-wrap items-center gap-1.5 py-1 bg-[#1e1e1e]/40 p-1.5 rounded">
+              <span class="text-slate-400">{</span>
+              <span class="text-yellow-400 font-sans font-bold">// [巍]</span>
+              <span>note:</span>
+              <input type="text" id="n7" placeholder="音高" class="code-input w-20 text-center px-2 py-0.5 rounded text-yellow-300" />
+              <span>, duration:</span>
+              <input type="text" id="d7" placeholder="長度" class="code-input w-24 text-center px-2 py-0.5 rounded text-orange-300" />
+              <span class="text-slate-400">},</span>
+            </div>
+
+            <!-- 8. 【(巍) 2】 -->
+            <div class="pl-4 flex flex-wrap items-center gap-1.5 py-1 bg-[#1e1e1e]/40 p-1.5 rounded">
+              <span class="text-slate-400">{</span>
+              <span class="text-yellow-400 font-sans font-bold">// [(巍)]</span>
+              <span>note:</span>
+              <input type="text" id="n8" placeholder="音高" class="code-input w-20 text-center px-2 py-0.5 rounded text-yellow-300" />
+              <span>, duration:</span>
+              <input type="text" id="d8" placeholder="長度" class="code-input w-24 text-center px-2 py-0.5 rounded text-orange-300" />
+              <span class="text-slate-400">},</span>
+            </div>
+
+            <!-- 9. 【巍 3】 -->
+            <div class="pl-4 flex flex-wrap items-center gap-1.5 py-1 bg-[#1e1e1e]/40 p-1.5 rounded">
+              <span class="text-slate-400">{</span>
+              <span class="text-yellow-400 font-sans font-bold">// [巍]</span>
+              <span>note:</span>
+              <input type="text" id="n9" placeholder="音高" class="code-input w-20 text-center px-2 py-0.5 rounded text-yellow-300" />
+              <span>, duration:</span>
+              <input type="text" id="d9" placeholder="長度" class="code-input w-24 text-center px-2 py-0.5 rounded text-orange-300" />
+              <span class="text-slate-400">}</span>
+            </div>
+
+            <div>];</div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- 執行與評分按鈕控制區 -->
+      <div class="bg-[#252526] p-4 border-t border-[#333333] flex flex-col sm:flex-row items-center justify-between gap-4">
+        
+        <div class="hint-panel text-xs text-slate-400 space-y-1.5 leading-relaxed">
+          <div class="flex items-center space-x-1.5 text-cyan-300 font-semibold">
+            <i class="fa-solid fa-lightbulb"></i>
+            <span>填空密技參考：</span>
+          </div>
+          <div class="flex flex-wrap items-baseline gap-x-1.5 gap-y-1">
+            <span>• 音高標記：</span>
+            <code class="text-yellow-300">C4</code>,
+            <code class="text-yellow-300">D4</code>,
+            <code class="text-yellow-300">E4</code>,
+            <code class="text-yellow-300">F4</code>,
+            <code class="text-yellow-300">G4</code>,
+            <code class="text-yellow-300">A4</code>,
+            <code class="text-yellow-300">B4</code>
+          </div>
+          <div class="flex flex-wrap items-baseline gap-x-1.5 gap-y-1">
+            <span>• 拍子代碼：</span>
+            <code class="text-orange-300">4n + 8n</code> (A DOTTED QUARTET NOTE, 1.5拍),
+            <code class="text-orange-300">8n</code> (EIGHTH NOTE, 0.5拍),
+            <code class="text-orange-300">4n</code> (QUARTET NOTE, 1拍),
+            <code class="text-orange-300">2n</code> (HALF NOTE, 2拍),
+            <code class="text-orange-300">1n</code> (WHOLE NOTE, 4拍)
+          </div>
+        </div>
+
+        <button 
+          id="runBtn"
+          class="w-full sm:w-auto min-w-[240px] bg-gradient-to-r from-emerald-400 to-cyan-500 hover:from-emerald-300 hover:to-cyan-400 text-slate-950 font-extrabold py-3.5 px-6 rounded-xl shadow-lg shadow-cyan-500/20 active:scale-95 transition-all duration-200 flex items-center justify-center space-x-2 text-base"
+        >
+          <i class="fa-solid fa-check-double text-lg"></i>
+          <span>▶ 檢查答案、評分並播放旋律</span>
+        </button>
+
+        <button
+          type="button"
+          id="fillSampleBtn"
+          class="w-full sm:w-auto bg-slate-700 hover:bg-slate-600 text-slate-100 font-semibold py-3 px-4 rounded-xl transition-all duration-200 flex items-center justify-center space-x-2 text-sm"
+        >
+          <i class="fa-solid fa-wand-magic-sparkles text-cyan-300"></i>
+          <span>一鍵填入範例</span>
+        </button>
+
+      </div>
+
+    </div>
+
+    <!-- 評分與即時演奏狀態卡片（補齊先前遺漏的 DOM 元素，避免執行期 null 例外） -->
+    <div id="resultCard" class="hidden vscode-editor rounded-2xl p-5 space-y-4">
+      <div class="flex flex-col sm:flex-row items-center gap-4">
+        <div id="scoreBadge" class="w-16 h-16 rounded-2xl flex items-center justify-center text-2xl font-black shadow-inner font-mono bg-cyan-500/20 border-2 border-cyan-400 text-cyan-300">
+          100
+        </div>
+        <div class="text-center sm:text-left space-y-1 flex-1">
+          <div id="scoreTitle" class="text-xl font-bold text-cyan-300">準備演奏</div>
+          <div id="scoreSubtitle" class="text-xs sm:text-sm text-slate-300">等待檢查結果...</div>
+        </div>
+        <div class="bg-slate-900/80 border border-slate-700/80 rounded-xl px-4 py-2.5 text-xs space-y-1 min-w-[210px]">
+          <div>樂器：<span id="currentSynth" class="text-cyan-300 font-mono">-</span></div>
+          <div>速度：<span id="currentBpm" class="text-emerald-300 font-mono">-</span> BPM</div>
+          <div>狀態：<span id="currentNote" class="text-amber-300 font-mono">待命</span></div>
+        </div>
+      </div>
+      <div id="detailsBox" class="space-y-2 text-sm"></div>
+    </div>
+
+  </div>
+
+  <script>
+    // 正確校歌答案資料 (共 9 個音符)
+    const CORRECT_ANSWERS = [
+      { id: 1, word: "陽", note: "C4", dur: ["4n+8n", "8n*3", "4n.", "1.5n"] },
+      { id: 2, word: "明", note: "F4", dur: ["8n"] },
+      { id: 3, word: "山", note: "A4", dur: ["4n"] },
+      { id: 4, word: "麓", note: "A4", dur: ["4n"] },
+      { id: 5, word: "庠", note: "G4", dur: ["8n"] },
+      { id: 6, word: "序", note: "F4", dur: ["8n"] },
+      { id: 7, word: "巍", note: "E4", dur: ["8n"] },
+      { id: 8, word: "(巍)", note: "D4", dur: ["8n"] },
+      { id: 9, word: "巍", note: "C4", dur: ["2n", "4n+4n"] }
+    ];
+
+    let currentInstrument = null;
+    let currentPart = null;
+    let countInSynth = null;
+    let countInPart = null;
+    let playbackTimers = [];
+    let playbackGeneration = 0;
+
+    // 安全顯示執行期錯誤於畫面，避免靜默失敗
+    function showRuntimeError(err) {
+      const msg = (err && (err.message || String(err))) || "未知音訊錯誤";
+      resultCard.classList.remove("hidden");
+      scoreBadge.className = "w-16 h-16 rounded-2xl flex items-center justify-center text-2xl font-black shadow-inner font-mono bg-rose-500/20 border-2 border-rose-400 text-rose-400";
+      scoreBadge.innerText = "ERR";
+      scoreTitle.className = "text-xl font-bold text-rose-400";
+      scoreTitle.innerText = "⚠️ 音訊排程發生錯誤";
+      scoreSubtitle.innerText = "已自動重置排程，請再按一次播放。";
+      const noteEl = document.getElementById("currentNote");
+      if (noteEl) {
+        noteEl.innerHTML = `<span class="text-rose-400">錯誤</span>`;
+      }
+      detailsBox.innerHTML = `
+        <div class="bg-rose-950/40 border border-rose-700/60 rounded-xl p-3 text-xs text-rose-200 font-mono break-all">
+          ${msg}
+        </div>
+      `;
+    }
+
+    // 清理既有計時器，避免多次點擊造成視覺倒數殘留
+    function clearPlaybackTimers() {
+      playbackTimers.forEach((timerId) => clearTimeout(timerId));
+      playbackTimers = [];
+    }
+
+    // 安全解析節奏字串並轉為有限正數秒數（支援 "4n + 8n"、"4n."、"8n * 3"、"1n"、"16n" 等表示法）
+    function safeDurationSeconds(rawDuration) {
+      const bpm = Number.isFinite(Tone.Transport.bpm.value) && Tone.Transport.bpm.value > 0
+        ? Tone.Transport.bpm.value
+        : 120;
+      const quarterSec = 60 / bpm;
+      const fallbackSec = quarterSec;
+
+      const cleaned = String(rawDuration || "").trim().toLowerCase();
+      if (!cleaned) return fallbackSec;
+
+      const compact = cleaned.replace(/\s+/g, "");
+
+      // 常見組合與倍數快速解析（避免 Tone.Time 遇到空白或特定算式回傳非預期值）
+      if (compact === "4n+8n" || compact === "8n+4n" || compact === "4n." || compact === "8n*3" || compact === "3*8n") {
+        return quarterSec * 1.5;
+      }
+      if (compact === "4n+4n" || compact === "2n") {
+        return quarterSec * 2;
+      }
+
+      const unitMap = {
+        "1n": quarterSec * 4,
+        "2n": quarterSec * 2,
+        "4n": quarterSec,
+        "8n": quarterSec * 0.5,
+        "16n": quarterSec * 0.25,
+        "4n.": quarterSec * 1.5,
+        "8n.": quarterSec * 0.75,
+        "2n.": quarterSec * 3
+      };
+      if (Object.prototype.hasOwnProperty.call(unitMap, compact)) {
+        return unitMap[compact];
+      }
+
+      const normalized = compact
+        .replace(/(\d+n)\s*\.\s*$/i, "$1.")
+        .replace(/\+/g, " + ")
+        .replace(/\*/g, " * ");
+
+      try {
+        const sec = Tone.Time(normalized).toSeconds();
+        if (Number.isFinite(sec) && sec > 0 && sec < 60) {
+          return sec;
+        }
+      } catch (err) {
+        // 非法節奏字串時退回安全預設值，避免排程崩潰
+      }
+
+      try {
+        const rawSec = Tone.Time(cleaned).toSeconds();
+        if (Number.isFinite(rawSec) && rawSec > 0 && rawSec < 60) {
+          return rawSec;
+        }
+      } catch (err) {
+        // 忽略二次解析錯誤
+      }
+
+      return fallbackSec;
+    }
+
+    // 擴充樂器選擇與起音優化（每次播放重建並安全釋放舊節點）
+    function getInstrument(synthType) {
+      if (currentInstrument) {
+        try {
+          currentInstrument.disconnect();
+          currentInstrument.dispose();
+        } catch (e) {
+          // 忽略已釋放節點
+        }
+        currentInstrument = null;
+      }
+
+      let inst;
+      switch (synthType) {
+        case "Violin": // 小提琴
+          inst = new Tone.MonoSynth({
+            oscillator: { type: "sawtooth" },
+            envelope: { attack: 0.03, decay: 0.3, sustain: 0.8, release: 0.4 },
+            filterEnvelope: { attack: 0.03, decay: 0.5, sustain: 0.6, release: 0.4, baseFrequency: 300, octaves: 4 }
+          });
+          break;
+
+        case "Whistle": // 清亮口哨
+          inst = new Tone.Synth({
+            oscillator: { type: "sine" },
+            envelope: { attack: 0.01, decay: 0.1, sustain: 0.9, release: 0.2 }
+          });
+          break;
+
+        case "Marimba": // 馬林巴木琴
+          inst = new Tone.FMSynth({
+            harmonicity: 3.01,
+            modulationIndex: 14,
+            oscillator: { type: "sine" },
+            envelope: { attack: 0.001, decay: 0.3, sustain: 0.01, release: 0.3 },
+            modulation: { type: "square" },
+            modulationEnvelope: { attack: 0.002, decay: 0.2, sustain: 0, release: 0.2 }
+          });
+          break;
+
+        case "Cello": // 大提琴
+          inst = new Tone.MonoSynth({
+            oscillator: { type: "sawtooth" },
+            envelope: { attack: 0.04, decay: 0.4, sustain: 0.8, release: 0.5 },
+            filterEnvelope: { attack: 0.04, decay: 0.4, sustain: 0.5, release: 0.5, baseFrequency: 120, octaves: 3 }
+          });
+          break;
+
+        case "SpaceSynth": // 外太空合成器
+          inst = new Tone.DuoSynth({
+            vibratoAmount: 0.5,
+            vibratoRate: 5,
+            harmonicity: 1.5,
+            voice0: {
+              oscillator: { type: "sawtooth" },
+              envelope: { attack: 0.03, decay: 0.3, sustain: 0.7, release: 0.8 }
+            },
+            voice1: {
+              oscillator: { type: "sine" },
+              envelope: { attack: 0.04, decay: 0.4, sustain: 0.6, release: 0.8 }
+            }
+          });
+          break;
+
+        case "FMSynth": // 復古電音
+          inst = new Tone.FMSynth({
+            envelope: { attack: 0.01, decay: 0.2, sustain: 0.7, release: 0.3 }
+          });
+          break;
+
+        case "MembraneSynth": // 節奏重低音鼓
+          inst = new Tone.MembraneSynth();
+          break;
+
+        case "AMSynth": // 模擬女聲哼唱 (預設)
+        default:
+          inst = new Tone.AMSynth({
+            harmonicity: 2,
+            oscillator: { type: "sine" },
+            envelope: { attack: 0.02, decay: 0.15, sustain: 0.8, release: 0.4 }
+          });
+          break;
+      }
+
+      inst.toDestination();
+      return inst;
+    }
+
+    // 驗證音高格式，避免非法字串讓合成器拋錯
+    function safeNote(rawNote) {
+      const cleaned = String(rawNote || "").trim().toUpperCase();
+      if (/^[A-G](#|B)?[0-8]$/.test(cleaned)) {
+        return cleaned;
+      }
+      return "C4";
+    }
+
+    const runBtn = document.getElementById("runBtn");
+    const fillSampleBtn = document.getElementById("fillSampleBtn");
+    const resultCard = document.getElementById("resultCard");
+    const scoreBadge = document.getElementById("scoreBadge");
+    const scoreTitle = document.getElementById("scoreTitle");
+    const scoreSubtitle = document.getElementById("scoreSubtitle");
+    const detailsBox = document.getElementById("detailsBox");
+
+    // 一鍵填入範例答案（方便課堂測試與對照）
+    fillSampleBtn.addEventListener("click", () => {
+      const sampleNotes = ["C4", "F4", "A4", "A4", "G4", "F4", "E4", "D4", "C4"];
+      const sampleDurs = ["4n + 8n", "8n", "4n", "4n", "8n", "8n", "8n", "8n", "2n"];
+      CORRECT_ANSWERS.forEach((ans, idx) => {
+        const nInput = document.getElementById(`n${ans.id}`);
+        const dInput = document.getElementById(`d${ans.id}`);
+        if (nInput) {
+          nInput.value = sampleNotes[idx];
+          nInput.classList.remove("incorrect", "correct");
+        }
+        if (dInput) {
+          dInput.value = sampleDurs[idx];
+          dInput.classList.remove("incorrect", "correct");
+        }
+      });
+      document.getElementById("bpmInput").value = "120";
+    });
+
+    runBtn.addEventListener("click", async () => {
+      try {
+        playbackGeneration += 1;
+        const myGen = playbackGeneration;
+
+        // 1. 先設定 BPM（無效則 fallback 120），再於點擊內啟動 AudioContext
+        const rawBpm = parseInt(document.getElementById("bpmInput").value, 10);
+        const bpmValue = Number.isFinite(rawBpm) && rawBpm >= 30 && rawBpm <= 300 ? rawBpm : 120;
+        Tone.Transport.bpm.value = bpmValue;
+
+        await Tone.start();
+        if (Tone.context && Tone.context.state !== "running") {
+          await Tone.context.resume();
+        }
+
+        // 清理舊計時器與舊節點
+        clearPlaybackTimers();
+        try {
+          Tone.Transport.stop();
+          Tone.Transport.cancel(0);
+        } catch (e) {
+          // 忽略 Transport 重置警告
+        }
+        if (countInPart) {
+          try { countInPart.dispose(); } catch (e) {}
+          countInPart = null;
+        }
+        if (currentPart) {
+          try { currentPart.dispose(); } catch (e) {}
+          currentPart = null;
+        }
+
+        const synthChoice = document.getElementById("synthChoice").value;
+
+        let totalScore = 100;
+        let noteErrors = 0;
+        let durErrors = 0;
+        let errorLog = [];
+
+        // 計算 1 拍與 1 小節（4 拍）預備拍秒數
+        const beatSec = 60 / bpmValue;
+        const countInSeconds = beatSec * 4;
+
+        // 預備拍事件
+        const countInEvents = [
+          { offset: 0,           note: "C5", beat: 1 },
+          { offset: beatSec,     note: "C4", beat: 2 },
+          { offset: beatSec * 2, note: "C4", beat: 3 },
+          { offset: beatSec * 3, note: "C4", beat: 4 }
+        ];
+
+        // 主旋律以累計秒數接續在 1 小節預備拍之後
+        let relativeCursor = countInSeconds;
+        const userMelody = [];
+
+        // 逐一檢查 9 個音符的輸入並計算累計秒數
+        CORRECT_ANSWERS.forEach((ans) => {
+          const nInput = document.getElementById(`n${ans.id}`);
+          const dInput = document.getElementById(`d${ans.id}`);
+
+          const userN = nInput.value.trim().toUpperCase();
+          const rawUserD = dInput.value.trim().toLowerCase();
+          const userD = rawUserD.replace(/\s+/g, "");
+
+          const isNoteCorrect = (userN === ans.note);
+          const isDurCorrect = ans.dur.includes(userD);
+
+          if (isNoteCorrect) {
+            nInput.classList.remove("incorrect");
+            nInput.classList.add("correct");
+          } else {
+            nInput.classList.remove("correct");
+            nInput.classList.add("incorrect");
+            noteErrors++;
+            totalScore -= 5;
+            errorLog.push(`❌ 字【${ans.word}】音高錯誤：你填了 <span class="text-rose-400 font-bold">${userN || "空白"}</span> (正確應為 ${ans.note})`);
+          }
+
+          if (isDurCorrect) {
+            dInput.classList.remove("incorrect");
+            dInput.classList.add("correct");
+          } else {
+            dInput.classList.remove("correct");
+            dInput.classList.add("incorrect");
+            durErrors++;
+            totalScore -= 5;
+            errorLog.push(`❌ 字【${ans.word}】節奏錯誤：你填了 <span class="text-rose-400 font-bold">${rawUserD || "空白"}</span> (正確可填 ${ans.dur[0]})`);
+          }
+
+          const durForPlayback = rawUserD !== "" ? rawUserD : "4n";
+          const durSec = safeDurationSeconds(durForPlayback);
+          const playDurSec = Number.isFinite(durSec) ? Math.max(0.05, Math.min(8, durSec * 0.95)) : 0.25;
+
+          userMelody.push({
+            offset: relativeCursor,
+            note: safeNote(userN),
+            duration: durForPlayback,
+            playDurSec,
+            word: ans.word
+          });
+
+          relativeCursor += Math.min(8, durSec);
+        });
+
+        totalScore = Math.max(0, totalScore);
+
+        // 顯示評分結果卡片
+        resultCard.classList.remove("hidden");
+
+        if (totalScore === 100) {
+          scoreBadge.className = "w-16 h-16 rounded-2xl flex items-center justify-center text-2xl font-black shadow-inner font-mono bg-emerald-500/20 border-2 border-emerald-400 text-emerald-400";
+          scoreBadge.innerText = "100";
+          scoreTitle.innerText = "完美大成功！中正校歌大師！那校慶可要大聲唱出來";
+          scoreTitle.className = "text-xl font-bold text-emerald-400";
+          scoreSubtitle.innerText = "扣分：0 分 | 所有的音高與節奏通通答對！";
+        } else if (totalScore >= 80) {
+          scoreBadge.className = "w-16 h-16 rounded-2xl flex items-center justify-center text-2xl font-black shadow-inner font-mono bg-cyan-500/20 border-2 border-cyan-400 text-cyan-300";
+          scoreBadge.innerText = totalScore;
+          scoreTitle.innerText = " 表現相當優異！校歌唱得很有精神！";
+          scoreTitle.className = "text-xl font-bold text-cyan-300";
+          scoreSubtitle.innerText = `總共扣了 ${100 - totalScore} 分 | 只差一點點就滿分囉！`;
+        } else {
+          scoreBadge.className = "w-16 h-16 rounded-2xl flex items-center justify-center text-2xl font-black shadow-inner font-mono bg-rose-500/20 border-2 border-rose-400 text-rose-400";
+          scoreBadge.innerText = totalScore;
+          scoreTitle.innerText = "👻 節奏或音符走音囉！聽聽看你的作品";
+          scoreTitle.className = "text-xl font-bold text-rose-400";
+          scoreSubtitle.innerText = `總共扣了 ${100 - totalScore} 分 | 已依照你輸入的節奏精準演奏！`;
+        }
+
+        let detailsHtml = `
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 bg-slate-900/80 p-3 rounded-xl text-center border border-slate-800">
+            <div>音高錯誤: <span class="text-rose-400 font-bold">${noteErrors}</span> 個 (-${noteErrors * 5}分)</div>
+            <div>節奏錯誤: <span class="text-amber-400 font-bold">${durErrors}</span> 個 (-${durErrors * 5}分)</div>
+            <div>最終得分: <span class="text-emerald-400 font-bold">${totalScore} / 100</span></div>
+          </div>
+        `;
+
+        if (errorLog.length > 0) {
+          detailsHtml += `
+            <div class="bg-rose-950/20 border border-rose-800/40 p-3 rounded-xl space-y-1 text-slate-300 text-xs">
+              <div class="font-bold text-rose-400 mb-1">🔍 錯誤細項明細 (請依提示修正)：</div>
+              ${errorLog.map(err => `<div>${err}</div>`).join("")}
+            </div>
+          `;
+        } else {
+          detailsHtml += `
+            <div class="bg-emerald-950/20 border border-emerald-800/40 p-3 rounded-xl text-emerald-300 text-xs text-center font-bold">
+              ✨ 無任何錯誤！你已經完全掌握中正高中校歌的旋律與 Tone.js 語法！
+            </div>
+          `;
+        }
+
+        detailsBox.innerHTML = detailsHtml;
+
+        document.getElementById("currentSynth").innerText = synthChoice;
+        document.getElementById("currentBpm").innerText = bpmValue;
+
+        // 重建預備拍鼓聲
+        if (countInSynth) {
+          try {
+            countInSynth.disconnect();
+            countInSynth.dispose();
+          } catch (e) {}
+          countInSynth = null;
+        }
+        countInSynth = new Tone.MembraneSynth({
+          pitchDecay: 0.008,
+          octaves: 2,
+          envelope: { attack: 0.001, decay: 0.1, sustain: 0 }
+        }).toDestination();
+
+        // 重建主旋律樂器
+        currentInstrument = getInstrument(synthChoice);
+
+        // 以 Tone.now() + offset 直接排程預備拍與主旋律，避開 Transport/Part 狀態卡死
+        const baseNow = Tone.now() + 0.08;
+
+        countInEvents.forEach((ev) => {
+          const when = baseNow + ev.offset;
+          countInSynth.triggerAttackRelease(ev.note, 0.06, when, 0.7);
+          const uiTimer = setTimeout(() => {
+            if (playbackGeneration !== myGen) return;
+            const noteEl = document.getElementById("currentNote");
+            if (noteEl) {
+              noteEl.innerHTML = `<span class="text-amber-300 font-black animate-pulse">🥁 預備拍：${ev.beat} / 4</span>`;
+            }
+          }, Math.max(0, (when - Tone.now()) * 1000));
+          playbackTimers.push(uiTimer);
+        });
+
+        userMelody.forEach((ev) => {
+          const when = baseNow + ev.offset;
+          try {
+            currentInstrument.triggerAttackRelease(ev.note, ev.playDurSec, when);
+          } catch (e) {
+            currentInstrument.triggerAttackRelease("C4", 0.2, when);
+          }
+
+          const uiTimer = setTimeout(() => {
+            if (playbackGeneration !== myGen) return;
+            const noteEl = document.getElementById("currentNote");
+            if (noteEl) {
+              noteEl.innerHTML = `<span class="text-emerald-400 font-bold">【${ev.word}】</span> ${ev.note} (${ev.duration})`;
+            }
+          }, Math.max(0, (when - Tone.now()) * 1000));
+          playbackTimers.push(uiTimer);
+        });
+
+        // 播放結束後清理狀態與提示
+        const totalDurationSec = relativeCursor + 0.35;
+        const endTimer = setTimeout(() => {
+          if (playbackGeneration !== myGen) return;
+          const noteEl = document.getElementById("currentNote");
+          if (noteEl) {
+            noteEl.innerHTML = `<span class="text-slate-400">演奏完成</span>`;
+          }
+        }, totalDurationSec * 1000);
+        playbackTimers.push(endTimer);
+      } catch (err) {
+        showRuntimeError(err);
+      }
+    });
+  </script>
+
+</body>
+</html>
